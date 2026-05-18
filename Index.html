@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sir Edmund Hillary – Sophia Wilson</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#e8a827;
+  --gold-dim:rgba(232,168,39,0.55);
+  --glass:rgba(6,14,26,0.66);
+  --blur:blur(26px) saturate(1.4);
+  --blur-lt:blur(22px) saturate(1.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0f18;font-family:'Barlow Condensed',sans-serif}
+
+/* DECK */
+.deck{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .8s ease;z-index:1}
+.slide.active{opacity:1;pointer-events:all;z-index:3}
+.slide.prev-out{opacity:0;z-index:2}
+
+/* LAYOUT A — FULL BLEED (landscape photos) */
+.bg{position:absolute;inset:0;z-index:0}
+.bg img{width:100%;height:100%;object-fit:cover;display:block}
+.bg-tint{position:absolute;inset:0}
+
+.panel-center{
+  position:absolute;inset:0;z-index:2;
+  display:flex;align-items:center;justify-content:center;padding:40px;
+}
+.glass{
+  background:var(--glass);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid rgba(255,255,255,0.13);border-radius:6px;
+  padding:52px 68px;max-width:820px;width:100%;text-align:center;
+}
+.panel-side-r{
+  position:absolute;right:0;top:0;bottom:0;z-index:2;
+  width:min(480px,46vw);display:flex;align-items:center;padding:24px 32px;
+}
+.panel-side-l{
+  position:absolute;left:0;top:0;bottom:0;z-index:2;
+  width:min(480px,46vw);display:flex;align-items:center;padding:24px 32px;
+}
+.tall-glass{
+  width:100%;max-height:calc(100vh - 48px);overflow-y:auto;
+  background:var(--glass);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:36px 32px;
+}
+
+/* LAYOUT B — SPLIT (portrait/square photos) */
+.split-slide{display:flex;width:100%;height:100%;background:#0d1520}
+.split-slide.light{background:#ede5d4}
+
+/* image column */
+.img-col{
+  flex:0 0 44%;display:flex;align-items:center;justify-content:center;
+  padding:32px 16px 32px 32px;background:#0d1520;
+}
+.img-col.right{padding:32px 32px 32px 16px;order:2}
+.split-slide.light .img-col{background:#ede5d4}
+
+/* gold-framed image box — object-fit:contain so nothing is ever cropped */
+.img-frame{
+  position:relative;width:100%;height:100%;
+  border:2px solid rgba(232,168,39,0.38);border-radius:6px;
+  overflow:hidden;background:#060d18;
+  display:flex;align-items:center;justify-content:center;
+}
+.split-slide.light .img-frame{background:#d6cbb5;border-color:rgba(155,111,26,0.4)}
+.img-frame img{
+  width:100%;height:100%;
+  object-fit:contain;object-position:center center;display:block;
+}
+/* corner accents */
+.img-frame::before,.img-frame::after{
+  content:'';position:absolute;width:20px;height:20px;
+  border-color:var(--gold);border-style:solid;opacity:.55;z-index:2;pointer-events:none;
+}
+.img-frame::before{top:9px;left:9px;border-width:2px 0 0 2px}
+.img-frame::after{bottom:9px;right:9px;border-width:0 2px 2px 0}
+
+/* text column */
+.txt-col{
+  flex:1;display:flex;align-items:center;
+  padding:32px 40px 32px 20px;background:#0d1520;
+}
+.txt-col.left-text{padding:32px 20px 32px 40px;order:1}
+.split-slide.light .txt-col{background:#ede5d4}
+.txt-inner{width:100%;max-height:calc(100vh - 64px);overflow-y:auto}
+
+/* TYPOGRAPHY */
+.eyebrow{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(.66rem,1.1vw,.88rem);font-weight:300;
+  letter-spacing:.35em;text-transform:uppercase;
+  color:var(--gold);opacity:.85;margin-bottom:14px;
+}
+.eyebrow.lt{color:#7a5512}
+.h-giant{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3.8rem,9.5vw,8.5rem);
+  font-weight:700;line-height:.95;letter-spacing:-.02em;color:#fff;
+}
+.h-giant em{color:var(--gold);font-style:normal}
+.h-large{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,3.8vw,3.4rem);
+  font-weight:700;line-height:1.02;letter-spacing:-.015em;color:#fff;
+}
+.h-large em{color:var(--gold);font-style:normal}
+.h-large.ck{color:#1a1208}
+.h-large.ck em{color:#9b6f1a}
+.sub{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1rem,1.9vw,1.65rem);font-weight:300;font-style:italic;
+  color:rgba(255,255,255,.7);line-height:1.5;margin-top:12px;
+}
+.rule{width:58px;height:2px;background:var(--gold);border:none;margin:16px 0}
+.rule.c{margin:16px auto}
+.rule.lt{background:#9b6f1a}
+
+/* LIST */
+.blist{list-style:none;margin-top:14px}
+.blist li{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);
+  font-size:clamp(.9rem,1.5vw,1.22rem);font-weight:300;
+  color:rgba(255,255,255,.87);line-height:1.5;
+}
+.blist.lt li{border-bottom-color:rgba(0,0,0,.1);color:rgba(25,14,3,.78)}
+.blist li:last-child,.blist.lt li:last-child{border-bottom:none}
+.blist li .dot{color:var(--gold);font-size:1.1rem;flex-shrink:0;margin-top:4px;line-height:1}
+.blist.lt li .dot{color:#9b6f1a}
+.blist li strong{color:#fff;font-weight:600}
+.blist.lt li strong{color:#3a2000}
+
+/* ICON GRID */
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.icard{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  border-radius:5px;padding:13px 14px;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.icard .ico{font-size:1.3rem;flex-shrink:0;line-height:1;margin-top:2px}
+.icard .ib strong{
+  display:block;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:3px;font-weight:400;
+}
+.icard .ib p{font-size:clamp(.8rem,1.3vw,1rem);color:rgba(255,255,255,.78);line-height:1.4;font-weight:300}
+
+/* BADGE */
+.badge{
+  display:inline-block;padding:7px 20px;
+  border:1.5px solid var(--gold-dim);border-radius:100px;
+  font-size:clamp(.7rem,1.1vw,.92rem);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--gold);margin-top:18px;
+}
+
+/* QUOTE */
+.qblock{border-left:3px solid var(--gold);padding:11px 18px;margin-top:16px}
+.qblock p{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(.95rem,1.7vw,1.45rem);font-style:italic;line-height:1.5;
+  color:rgba(255,255,255,.84);
+}
+.qblock small{display:block;margin-top:4px;font-size:.66rem;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);opacity:.7}
+
+/* NAV */
+.arrow{
+  position:fixed;top:90%;transform:translateY(-50%);z-index:300;
+  width:52px;height:52px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.2);background:rgba(0,0,0,.38);backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:rgba(255,255,255,.72);font-size:1.3rem;
+  transition:all .25s;outline:none;
+}
+.arrow:hover{border-color:var(--gold);background:rgba(232,168,39,.15);color:var(--gold);transform:translateY(-50%) scale(1.08)}
+.arrow.prev{left:18px}.arrow.next{right:18px}
+.arrow.hidden{opacity:0;pointer-events:none}
+.counter{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:200}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);transition:.3s;cursor:pointer;border:none;outline:none}
+.dot.on{background:var(--gold);transform:scale(1.4)}
+.snum{position:fixed;bottom:20px;right:26px;font-size:.65rem;letter-spacing:.2em;color:rgba(255,255,255,.2);z-index:200}
+.pres-label{position:fixed;top:20px;right:26px;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.26);z-index:200}
+
+/* ANIMATIONS */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .a1{animation:rise .55s .08s both}
+.slide.active .a2{animation:rise .55s .2s both}
+.slide.active .a3{animation:rise .55s .32s both}
+.slide.active .a4{animation:rise .55s .44s both}
+.slide.active .a5{animation:rise .55s .56s both}
+
+@media(max-width:700px){
+  .img-col{display:none}
+  .txt-col,.txt-col.left-text{padding:24px 20px;order:1;flex:1}
+  .igrid{grid-template-columns:1fr}
+  .panel-side-r,.panel-side-l{width:100%;padding:16px}
+  .glass{padding:32px 24px}
+  .arrow{width:42px;height:42px;font-size:1rem}
+}
+</style>
+</head>
+<body>
+
+<div class="pres-label">Sophia Wilson</div>
+<button class="arrow prev hidden" id="btnPrev">&#8592;</button>
+<button class="arrow next"        id="btnNext">&#8594;</button>
+<div class="counter" id="counter"></div>
+<div class="snum" id="slideNum"></div>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1 · TITLE — full bleed landscape -->
+  <section class="slide active" data-index="0">
+    <div class="bg">
+      <img src="https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/Everest_North_Face_toward_Base_Camp_Tibet_Luca_Galuzzi_2006.jpg&width=1920" alt="Mount Everest" loading="eager">
+      <div class="bg-tint" style="background:linear-gradient(160deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.28) 100%)"></div>
+    </div>
+    <div class="panel-center">
+      <div class="glass" style="max-width:780px">
+        <p class="eyebrow a1">A Student Presentation by Sophia Wilson</p>
+        <h1 class="h-giant a2">Sir Edmund<br><em>Hillary</em></h1>
+        <hr class="rule c a3">
+        <p class="sub a4">The Brave Man from New Zealand</p>
+        <span class="badge a5">⛰ Conqueror of Everest · 1953</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 · WHO WAS HE — split, portrait photo -->
+  <section class="slide" data-index="1">
+    <div class="split-slide">
+      <div class="img-col">
+        <div class="img-frame">
+          <img src="https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/Edmund_Hillary%2C_c._1953%2C_autograph_removed.jpg&width=960" alt="Edmund Hillary portrait c.1953">
+        </div>
+      </div>
+      <div class="txt-col">
+        <div class="txt-inner">
+          <p class="eyebrow a1">Slide 2 — About Him</p>
+          <h2 class="h-large a2">Who Was<br><em>Edmund Hillary?</em></h2>
+          <hr class="rule a3">
+          <ul class="blist a4">
+            <li><span class="dot">▸</span>Born in <strong>1919 in Auckland</strong>, New Zealand.</li>
+            <li><span class="dot">▸</span>He loved mountains and adventures from a very young age.</li>
+            <li><span class="dot">▸</span>He learned to climb and never stopped dreaming big.</li>
+            <li><span class="dot">▸</span>His passion would take him to the <em style="color:var(--gold)">top of the world.</em></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 · THE CLIMB — split, portrait photo -->
+  <section class="slide" data-index="2">
+    <div class="split-slide">
+      <div class="txt-col left-text">
+        <div class="txt-inner">
+          <p class="eyebrow a1">Slide 3 — The Climb</p>
+          <h2 class="h-large a2">Climbing Mount <em>Everest</em></h2>
+          <hr class="rule a3">
+          <ul class="blist a4">
+            <li><span class="dot">▸</span>In <strong>1953</strong>, Edmund Hillary and <strong>Tenzing Norgay</strong> set out to climb the highest mountain on Earth.</li>
+            <li><span class="dot">▸</span>They became the <strong>very first people</strong> ever to reach the summit.</li>
+            <li><span class="dot">▸</span>Mount Everest stands <strong>8,849 metres</strong> tall.</li>
+            <li><span class="dot">▸</span>New Zealand was enormously proud of him.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="img-col right">
+        <div class="img-frame">
+          <img src="https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/Edmund_Hillary_and_Tenzing_Norgay.jpg&width=960" alt="Hillary and Tenzing Norgay 1953">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 · THE DANGERS — full bleed landscape -->
+  <section class="slide" data-index="3">
+    <div class="bg">
+      <img src="https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/Nepal_-_Sagamartha_Trek_-_186_-_Khumbu_Icefall_(plus_climbers)_(497684556).jpg&width=1920" alt="Khumbu Icefall">
+      <div class="bg-tint" style="background:linear-gradient(to right,rgba(0,0,0,.05) 25%,rgba(6,14,26,.86) 62%,rgba(6,14,26,.97) 100%)"></div>
+    </div>
+    <div class="panel-side-r">
+      <div class="tall-glass">
+        <p class="eyebrow a1">Slide 4 — The Dangers</p>
+        <h2 class="h-large a2">The <em>Dangerous</em> Climb</h2>
+        <hr class="rule a3">
+        <ul class="blist a4">
+          <li><span class="dot">❄</span>Extremely cold temperatures and ferocious, icy winds.</li>
+          <li><span class="dot">❄</span>Deep snow and thick, slippery ice covered every slope.</li>
+          <li><span class="dot">❄</span>The air was so thin near the top it was very hard to breathe.</li>
+          <li><span class="dot">❄</span>Near the summit Edmund found a deep crack and jumped across it carefully.</li>
+        </ul>
+        <span class="badge a5">🧊 This spot is called "Hillary Step"</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 · REACHING THE TOP — split, portrait photo -->
+  <section class="slide" data-index="4">
+    <div class="split-slide">
+      <div class="img-col">
+        <div class="img-frame">
+          <img src="https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/Edmund_Hillary_on_29_May_1953_after_reaching_the_Mount_Everest_summit_(cropped).jpg&width=960" alt="Edmund Hillary at the summit 29 May 1953">
+        </div>
+      </div>
+      <div class="txt-col">
+        <div class="txt-inner">
+          <p class="eyebrow a1">Slide 5 — The Top!</p>
+          <h2 class="h-large a2">Reaching <em>The Top</em></h2>
+          <hr class="rule a3">
+          <div class="igrid a4">
+            <div class="icard"><span class="ico">📅</span><div class="ib"><strong>The Date</strong><p>May 29, 1953 — a day the world never forgot.</p></div></div>
+            <div class="icard"><span class="ico">☁️</span><div class="ib"><strong>The View</strong><p>Clouds far below — like standing on top of the world.</p></div></div>
+            <div class="icard"><span class="ico">⏱</span><div class="ib"><strong>15 Minutes</strong><p>They stayed at the summit for only 15 minutes.</p></div></div>
+            <div class="icard"><span class="ico">🏔</span><div class="ib"><strong>Safe Return</strong><p>Both climbers made it safely back down to camp.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 · HELPING PEOPLE — split, light theme -->
+  <section class="slide" data-index="5">
+    <div class="split-slide light">
+      <div class="txt-col left-text">
+        <div class="txt-inner">
+          <p class="eyebrow lt a1">Slide 6 — Helping Others</p>
+          <h2 class="h-large ck a2">Helping <em>People</em></h2>
+          <hr class="rule lt a3">
+          <ul class="blist lt a4">
+            <li><span class="dot" style="color:#9b6f1a"></span>Edmund Hillary was far more than just a climber — he devoted years to helping the people of Nepal.</li>
+            <li><span class="dot" style="color:#9b6f1a"></span>He built <strong>schools</strong> so Nepali children could get an education.</li>
+            <li><span class="dot" style="color:#9b6f1a"></span>He funded <strong>hospitals</strong> to keep communities healthy.</li>
+            <li><span class="dot" style="color:#9b6f1a"></span>Brave, kind, and hardworking — a true hero.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="img-col right">
+        <div class="img-frame">
+          <img src="https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/Edmund_hillary_bust_khumjung_school.jpg&width=960" alt="Edmund Hillary bust at Khumjung School">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 · FUN FACTS — split, portrait photo -->
+  <section class="slide" data-index="6">
+    <div class="split-slide">
+      <div class="img-col">
+        <div class="img-frame">
+          <img src="https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/Edmund_Hillary_by_Kubik_2004.jpg&width=960" alt="Painted portrait of Sir Edmund Hillary 2004">
+        </div>
+      </div>
+      <div class="txt-col">
+        <div class="txt-inner">
+          <p class="eyebrow a1">Slide 7 — Fun Facts</p>
+          <h2 class="h-large a2">Interesting <em>Facts</em></h2>
+          <hr class="rule a3">
+          <div class="igrid a4">
+            <div class="icard"><span class="ico">🐝</span><div class="ib"><strong>Beekeeper</strong><p>Before climbing, he worked as a beekeeper!</p></div></div>
+            <div class="icard"><span class="ico">💵</span><div class="ib"><strong>$5 Note</strong><p>His face is on the NZ five-dollar banknote.</p></div></div>
+            <div class="icard"><span class="ico">⚔️</span><div class="ib"><strong>Knighted</strong><p>Honoured as <em style="color:var(--gold)">"Sir"</em> Edmund Hillary.</p></div></div>
+            <div class="icard"><span class="ico">🌍</span><div class="ib"><strong>Global Hero</strong><p>Inspired millions of people worldwide.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 · LEGACY — full bleed landscape -->
+  <section class="slide" data-index="7">
+    <div class="bg">
+      <img src="https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/Edmund_Hillary_statue%2C_Mount_Cook_Village%2C_New_Zealand_(1).JPG&width=1920" alt="Edmund Hillary statue at Mount Cook">
+      <div class="bg-tint" style="background:linear-gradient(to right,rgba(0,0,0,.05) 25%,rgba(8,18,30,.84) 60%,rgba(8,18,30,.97) 100%)"></div>
+    </div>
+    <div class="panel-side-r">
+      <div class="tall-glass">
+        <p class="eyebrow a1">Slide 8 — His Legacy</p>
+        <h2 class="h-large a2">Why He <em>Matters</em></h2>
+        <hr class="rule a3">
+        <ul class="blist a4">
+          <li><span class="dot">★</span>He showed that courage and hard work can achieve the impossible.</li>
+          <li><span class="dot">★</span>He inspired millions of people all around the world.</li>
+          <li><span class="dot">★</span>New Zealand proudly celebrates him as a national hero.</li>
+          <li><span class="dot">★</span>His Himalayan Trust still runs schools &amp; hospitals in Nepal today.</li>
+        </ul>
+        <div class="qblock a5">
+          <p>"It is not the mountain we conquer, but ourselves."</p>
+          <small>— Sir Edmund Hillary</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 · THANK YOU — full bleed landscape -->
+  <section class="slide" data-index="8">
+    <div class="bg">
+      <img src="https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/Everest_North_Face_toward_Base_Camp_Tibet_Luca_Galuzzi_2006.jpg&width=1920" alt="Mount Everest">
+      <div class="bg-tint" style="background:radial-gradient(ellipse at center,rgba(0,0,0,.45) 0%,rgba(0,0,0,.84) 100%)"></div>
+    </div>
+    <div class="panel-center">
+      <div class="glass" style="max-width:700px">
+        <p class="eyebrow a1">Sophia Wilson · Student Presentation</p>
+        <h2 class="h-giant a2" style="font-size:clamp(3.4rem,8.5vw,8rem)">Thank<br><em>You!</em></h2>
+        <hr class="rule c a3">
+        <p class="sub a4">Any Questions?</p>
+        <div class="a5" style="margin-top:26px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+          <span style="padding:7px 17px;border:1px solid rgba(255,255,255,.18);border-radius:100px;font-size:clamp(.66rem,1.1vw,.86rem);color:rgba(255,255,255,.5);letter-spacing:.1em">⛰ Sir Edmund Hillary</span>
+          <span style="padding:7px 17px;border:1.5px solid rgba(232,168,39,.5);border-radius:100px;font-size:clamp(.66rem,1.1vw,.86rem);color:var(--gold);letter-spacing:.1em">🏔 First to Summit Everest</span>
+          <span style="padding:7px 17px;border:1px solid rgba(255,255,255,.18);border-radius:100px;font-size:clamp(.66rem,1.1vw,.86rem);color:rgba(255,255,255,.5);letter-spacing:.1em">🇳🇿 New Zealand Hero</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const slides=Array.from(document.querySelectorAll('.slide'));
+const btnPrev=document.getElementById('btnPrev');
+const btnNext=document.getElementById('btnNext');
+const counter=document.getElementById('counter');
+const numEl=document.getElementById('slideNum');
+const total=slides.length;
+let cur=0,busy=false;
+
+slides.forEach((_,i)=>{
+  const d=document.createElement('button');
+  d.className='dot'+(i===0?' on':'');
+  d.setAttribute('aria-label','Go to slide '+(i+1));
+  d.addEventListener('click',()=>go(i));
+  counter.appendChild(d);
+});
+
+function ui(){
+  counter.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur));
+  btnPrev.classList.toggle('hidden',cur===0);
+  btnNext.classList.toggle('hidden',cur===total-1);
+  numEl.textContent=(cur+1)+' / '+total;
+}
+
+function go(t){
+  if(busy||t===cur||t<0||t>=total)return;
+  busy=true;
+  const prev=cur;
+  slides[prev].classList.add('prev-out');
+  slides[t].classList.add('active');
+  cur=t;ui();
+  setTimeout(()=>{
+    slides[prev].classList.remove('active','prev-out');
+    busy=false;
+  },860);
+}
+
+btnPrev.addEventListener('click',()=>go(cur-1));
+btnNext.addEventListener('click',()=>go(cur+1));
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(cur-1);
+});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(tx===null)return;
+  if(Math.abs(e.changedTouches[0].clientX-tx)>50)go(e.changedTouches[0].clientX<tx?cur+1:cur-1);
+  tx=null;
+},{passive:true});
+
+ui();
+</script>
+</body>
+</html>
